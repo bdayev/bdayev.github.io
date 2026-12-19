@@ -58,7 +58,7 @@ async function saveGithub(){
   fileSha=d.content.sha;status("Պահպանվեց GitHub-ում։ Կայքի թարմացումը կարող է տևել 1–2 րոպե։");
  }catch(e){status("Չհաջողվեց պահպանել․ "+e.message)}
 }
-document.getElementById("openAdmin").onclick=()=>{document.getElementById("modal").classList.add("open");document.getElementById("rememberToken").checked=!!localStorage.getItem("makichGithubToken");if(token)status("Token-ը հասանելի է այս բրաուզերի սեսիայում։")};
+document.getElementById("openAdmin").onclick=()=>{window.location.href="./admin.html"};
 document.getElementById("closeAdmin").onclick=()=>document.getElementById("modal").classList.remove("open");
 document.getElementById("connectGithub").onclick=connect;
 document.getElementById("saveGithub").onclick=saveGithub;
