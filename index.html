@@ -6,7 +6,7 @@
 <header><div class="wrap nav"><a class="logo" href="#">MAKICH<span>.</span>DESIGN</a><nav><a href="#services">Ծառայություններ</a><a href="#portfolio">Պորտֆոլիո</a><a href="#order">Պատվիրել</a></nav><a class="btn" href="#order">Պատվիրել</a></div></header>
 <main><section class="wrap hero"><div><div class="eyebrow">Product visuals · WB / OZON</div><h1>Քո ապրանքը՝<br><span>ավելի նկատելի։</span></h1><p class="lead">Պրոֆեսիոնալ ինֆոգրաֆիկա և AI տեսանյութեր ապրանքային քարտերի համար։ Մաքուր դիզայն, հստակ առավելություններ և վաճառքին ուղղված ներկայացում։</p><div class="actions"><a class="btn" href="#order">Ստեղծել պատվեր</a><a class="btn ghost" href="#portfolio">Դիտել պորտֆոլիոն</a></div></div><div class="visual"><div class="mock"><small>PRODUCT HIGHLIGHTS</small><h2>Ներկայացրու ապրանքդ ճիշտ։</h2><div class="bottle"></div><small>PREMIUM · CLEAR · MODERN</small></div></div></section>
 <section class="section wrap" id="services"><div class="eyebrow">Ինչ եմ առաջարկում</div><h2>Ծառայություններ</h2><p class="sub">Ընտրիր ծառայությունը և ուղարկիր պատվերը։</p><div class="grid" id="serviceGrid"></div></section>
-<section class="section wrap" id="portfolio"><div class="eyebrow">Selected works</div><h2>Պորտֆոլիո</h2><p class="sub">Այստեղ կավելացվեն իրական աշխատանքների օրինակները։</p><div class="portfolio"><div class="work"><small>01 · PRODUCT INFOGRAPHIC</small><b>Ապրանքի գլխավոր նկար</b><small>WB · OZON</small></div><div class="work"><small>02 · PRODUCT SLIDES</small><b>Առավելությունները՝ պարզ ու տեսանելի</b><small>INFOGRAPHIC</small></div><div class="work"><small>03 · AI VIDEO</small><b>Ապրանքային կարճ տեսանյութ</b><small>AI MOTION</small></div></div></section>
+<section class="section wrap" id="portfolio"><div class="eyebrow">Selected works</div><h2>Պորտֆոլիո</h2><p class="sub">Այստեղ կավելացվեն իրական աշխատանքների օրինակները։</p><div class="portfolio" id="portfolioGrid"><div class="work"><small>PORTFOLIO</small><b>Աշխատանքները շուտով կհրապարակվեն</b><small>MAKICH DESIGN</small></div></div></section>
 <section class="section wrap" id="order"><div class="formbox"><div><div class="eyebrow">Սկսենք համագործակցությունը</div><h2>Ուղարկիր պատվեր</h2><p class="sub">Լրացրու տվյալները։ Պատվերը կուղարկվի էլեկտրոնային փոստին։</p><a class="btn ghost" href="https://t.me/mclothessite" target="_blank" rel="noopener">Գրել Telegram-ով ↗</a><p class="hint">@mclothessite</p></div>
 <form class="form" action="https://formsubmit.co/karapetianmak@icloud.com" method="POST"><input type="hidden" name="_subject" value="Նոր պատվեր — MAKICH DESIGN"><input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="true"><input type="hidden" name="_next" value="https://bdayev.github.io/?sent=1">
 <div class="field"><label>Անուն *</label><input name="Անուն" required placeholder="Քո անունը"></div><div class="field"><label>Հեռախոս *</label><input name="Հեռախոս" type="tel" required placeholder="+374 ..."></div><div class="field"><label>Telegram username</label><input name="Telegram" placeholder="@username"></div><div class="field"><label>Էլ․ փոստ</label><input name="Email" type="email" placeholder="name@example.com"></div><div class="field full"><label>Ծառայություն *</label><select id="serviceSelect" name="Ծառայություն" required><option value="">Ընտրիր ծառայությունը</option></select></div><div class="field"><label>Քանակ</label><input name="Քանակ" type="number" min="1" value="1"></div><div class="field"><label>Ժամկետ</label><input name="Ժամկետ" placeholder="Օրինակ՝ 2 օր"></div><div class="field full"><label>Մանրամասներ</label><textarea name="Մանրամասներ" placeholder="Նկարագրիր ապրանքը և պահանջները..."></textarea></div><div class="field full"><button class="btn" type="submit">Ուղարկել պատվերը →</button><span class="hint">Տվյալներն օգտագործվում են միայն պատվերի հետ կապ հաստատելու համար։</span></div></form></div></section></main>
@@ -64,7 +64,25 @@ document.getElementById("connectGithub").onclick=connect;
 document.getElementById("saveGithub").onclick=saveGithub;
 document.getElementById("forgetToken").onclick=()=>{token="";sessionStorage.removeItem("makichGithubToken");localStorage.removeItem("makichGithubToken");document.getElementById("githubToken").value="";status("Token-ը հեռացվեց այս բրաուզերից։")};
 document.getElementById("add").onclick=()=>{let name=document.getElementById("newName").value.trim(),price=Number(document.getElementById("newPrice").value);if(!name||!Number.isFinite(price)||price<0){alert("Լրացրու անունն ու ճիշտ գինը");return}items.push({name,price,desc:"Նոր ծառայություն։"});document.getElementById("newName").value="";document.getElementById("newPrice").value="";draw()};
+
+async function loadPortfolio(){
+ try{
+  const r=await fetch("portfolio.json?t="+Date.now());
+  if(!r.ok)return;
+  const data=await r.json();
+  if(!Array.isArray(data)||!data.length)return;
+  document.getElementById("portfolioGrid").innerHTML=data.map((x,i)=>
+   '<article class="work" style="min-height:260px;padding:0;overflow:hidden">'+
+   '<img src="'+safe(x.image)+'" alt="'+safe(x.title)+'" style="width:100%;height:175px;object-fit:cover">'+
+   '<div style="padding:15px"><small>'+safe(x.category||"PORTFOLIO")+' · '+String(i+1).padStart(2,"0")+'</small>'+
+   '<b style="display:block;margin-top:8px">'+safe(x.title)+'</b>'+
+   '<small>'+safe(x.description||"")+'</small></div></article>'
+  ).join("");
+ }catch(e){console.warn("Portfolio load failed",e)}
+}
+
 document.getElementById("year").textContent=new Date().getFullYear();
+loadPortfolio();
 loadCatalog();
 if(new URLSearchParams(location.search).get("sent")==="1")alert("Պատվերն ուղարկված է։ Շնորհակալություն։");
 </script></body></html>
