@@ -11,11 +11,60 @@
 <form class="form" action="https://formsubmit.co/karapetianmak@icloud.com" method="POST"><input type="hidden" name="_subject" value="Նոր պատվեր — MAKICH DESIGN"><input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="true"><input type="hidden" name="_next" value="https://bdayev.github.io/?sent=1">
 <div class="field"><label>Անուն *</label><input name="Անուն" required placeholder="Քո անունը"></div><div class="field"><label>Հեռախոս *</label><input name="Հեռախոս" type="tel" required placeholder="+374 ..."></div><div class="field"><label>Telegram username</label><input name="Telegram" placeholder="@username"></div><div class="field"><label>Էլ․ փոստ</label><input name="Email" type="email" placeholder="name@example.com"></div><div class="field full"><label>Ծառայություն *</label><select id="serviceSelect" name="Ծառայություն" required><option value="">Ընտրիր ծառայությունը</option></select></div><div class="field"><label>Քանակ</label><input name="Քանակ" type="number" min="1" value="1"></div><div class="field"><label>Ժամկետ</label><input name="Ժամկետ" placeholder="Օրինակ՝ 2 օր"></div><div class="field full"><label>Մանրամասներ</label><textarea name="Մանրամասներ" placeholder="Նկարագրիր ապրանքը և պահանջները..."></textarea></div><div class="field full"><button class="btn" type="submit">Ուղարկել պատվերը →</button><span class="hint">Տվյալներն օգտագործվում են միայն պատվերի հետ կապ հաստատելու համար։</span></div></form></div></section></main>
 <footer><div class="wrap foot"><span>© <span id="year"></span> MAKICH DESIGN</span><span><a href="https://t.me/mclothessite">Telegram</a> · <a href="mailto:karapetianmak@icloud.com">Email</a></span></div></footer>
-<button class="admin" id="openAdmin">Admin</button><div class="modal" id="modal"><div class="modalbox"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Կառավարում</h2><button class="btn ghost" id="closeAdmin">Փակել</button></div><p class="notice">Նախնական տարբերակ․ փոփոխությունները պահվում են միայն այս բրաուզերում և չեն երևում մյուս այցելուներին։ Հանրային, անվտանգ կառավարման համար պետք է միացնել Firebase Auth և Firestore։</p><div id="adminRows"></div><div class="field"><label>Նոր ծառայության անուն</label><input id="newName" placeholder="Ծառայության անուն"></div><div class="field" style="margin-top:10px"><label>Գին (դրամ)</label><input id="newPrice" type="number" min="0" placeholder="1000"></div><button class="btn" id="add" style="margin-top:12px">Ավելացնել</button></div></div>
+<button class="admin" id="openAdmin">Admin</button><div class="modal" id="modal"><div class="modalbox"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Կառավարում</h2><button class="btn ghost" id="closeAdmin">Փակել</button></div><p class="notice">GitHub Token-ը տալիս է կայքի ծառայությունների ցանկը թարմացնելու իրավունք։ Օգտագործիր միայն այս repository-ի համար սահմանափակված Fine-grained token։</p><div class="field"><label>GitHub Token</label><input id="githubToken" type="password" autocomplete="off" placeholder="github_pat_..."></div><label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="rememberToken" type="checkbox" style="width:auto"> Հիշել այս սարքում</label><div class="actions"><button class="btn" id="connectGithub">Միացնել GitHub-ը</button><button class="btn ghost" id="forgetToken">Մոռանալ Token-ը</button></div><p class="hint" id="githubStatus">Token-ը չի ավելացվի կայքի կոդին։</p><div id="adminRows"></div><div class="field"><label>Նոր ծառայության անուն</label><input id="newName" placeholder="Ծառայության անուն"></div><div class="field" style="margin-top:10px"><label>Գին (դրամ)</label><input id="newPrice" type="number" min="0" placeholder="1000"></div><div class="actions"><button class="btn" id="add" style="margin-top:12px">Ավելացնել</button><button class="btn" id="saveGithub" style="margin-top:12px">Պահպանել GitHub-ում</button></div></div></div>
 <script>
-const initial=[{name:"AI տեսանյութ",price:2500,desc:"Կարճ գովազդային տեսանյութ ապրանքի համար։"},{name:"Գլխավոր նկար",price:2000,desc:"Ապրանքի գլխավոր՝ ուշադրություն գրավող նկար։"},{name:"Լրացուցիչ նկար",price:1500,desc:"Ապրանքի առավելությունները ներկայացնող սլայդ։"}];let items;try{items=JSON.parse(localStorage.getItem("makichCatalog"))||initial}catch(e){items=initial}
-const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));const dram=n=>new Intl.NumberFormat("hy-AM").format(n)+" ֏";
-function draw(){document.getElementById("serviceGrid").innerHTML=items.map((x,i)=>'<article class="card"><div class="eyebrow">SERVICE / '+(i+1)+'</div><h3>'+safe(x.name)+'</h3><p>'+safe(x.desc)+'</p><div class="price">'+dram(x.price)+' <small>/ հատից</small></div></article>').join("");document.getElementById("serviceSelect").innerHTML='<option value="">Ընտրիր ծառայությունը</option>'+items.map(x=>'<option>'+safe(x.name)+' — '+dram(x.price)+'</option>').join("");document.getElementById("adminRows").innerHTML=items.map((x,i)=>'<div class="adminrow"><strong>'+safe(x.name)+'</strong><input type="number" min="0" data-index="'+i+'" value="'+x.price+'"></div>').join("");document.querySelectorAll("[data-index]").forEach(el=>el.onchange=()=>{items[+el.dataset.index].price=Math.max(0,+el.value||0);save()})}
-function save(){localStorage.setItem("makichCatalog",JSON.stringify(items));draw()}
-document.getElementById("openAdmin").onclick=()=>document.getElementById("modal").classList.add("open");document.getElementById("closeAdmin").onclick=()=>document.getElementById("modal").classList.remove("open");document.getElementById("add").onclick=()=>{let name=document.getElementById("newName").value.trim(),price=Number(document.getElementById("newPrice").value);if(!name||!Number.isFinite(price)||price<0){alert("Լրացրու անունն ու ճիշտ գինը");return}items.push({name,price,desc:"Նոր ծառայություն։"});document.getElementById("newName").value="";document.getElementById("newPrice").value="";save()};document.getElementById("year").textContent=new Date().getFullYear();draw();if(new URLSearchParams(location.search).get("sent")==="1")alert("Պատվերն ուղարկված է։ Շնորհակալություն։");
+const REPO="bdayev/bdayev.github.io",BRANCH="main",FILE="services.json";
+const initial=[{name:"AI տեսանյութ",price:2500,desc:"Կարճ գովազդային տեսանյութ ապրանքի համար։"},{name:"Գլխավոր նկար",price:2000,desc:"Ապրանքի գլխավոր՝ ուշադրություն գրավող նկար։"},{name:"Լրացուցիչ նկար",price:1500,desc:"Ապրանքի առավելությունները ներկայացնող սլայդ։"}];
+let items=initial.map(x=>({...x})),token=sessionStorage.getItem("makichGithubToken")||localStorage.getItem("makichGithubToken")||"",fileSha=null;
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dram=n=>new Intl.NumberFormat("hy-AM").format(n)+" ֏";
+const status=m=>document.getElementById("githubStatus").textContent=m;
+function draw(){
+ document.getElementById("serviceGrid").innerHTML=items.map((x,i)=>'<article class="card"><div class="eyebrow">SERVICE / '+(i+1)+'</div><h3>'+safe(x.name)+'</h3><p>'+safe(x.desc||"")+'</p><div class="price">'+dram(x.price)+' <small>/ հատից</small></div></article>').join("");
+ document.getElementById("serviceSelect").innerHTML='<option value="">Ընտրիր ծառայությունը</option>'+items.map(x=>'<option>'+safe(x.name)+' — '+dram(x.price)+'</option>').join("");
+ document.getElementById("adminRows").innerHTML=items.map((x,i)=>'<div class="adminrow"><strong>'+safe(x.name)+'</strong><div style="display:flex;gap:6px"><input type="number" min="0" data-index="'+i+'" value="'+Number(x.price||0)+'"><button class="btn ghost" data-delete="'+i+'" type="button">×</button></div></div>').join("");
+ document.querySelectorAll("[data-index]").forEach(el=>el.onchange=()=>{items[+el.dataset.index].price=Math.max(0,+el.value||0)});
+ document.querySelectorAll("[data-delete]").forEach(el=>el.onclick=()=>{items.splice(+el.dataset.delete,1);draw()});
+}
+async function loadCatalog(){
+ try{const r=await fetch("https://raw.githubusercontent.com/"+REPO+"/"+BRANCH+"/"+FILE+"?t="+Date.now());if(r.ok){const data=await r.json();if(Array.isArray(data)&&data.length)items=data;}}
+ catch(e){console.warn("Catalog load:",e)}
+ draw();
+}
+async function connect(){
+ const entered=document.getElementById("githubToken").value.trim();if(entered)token=entered;
+ if(!token){status("Մուտքագրիր GitHub Token-ը։");return}
+ try{
+  const r=await fetch("https://api.github.com/repos/"+REPO+"/contents/"+FILE,{headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}});
+  if(r.ok){const d=await r.json();fileSha=d.sha;const decoded=decodeURIComponent(escape(atob(d.content.replace(/\n/g,""))));const data=JSON.parse(decoded);if(Array.isArray(data)&&data.length)items=data;}
+  else if(r.status===404){fileSha=null;}
+  else throw new Error("GitHub API պատասխան՝ "+r.status+". Ստուգիր Token-ի իրավունքները։");
+  sessionStorage.setItem("makichGithubToken",token);
+  if(document.getElementById("rememberToken").checked)localStorage.setItem("makichGithubToken",token);
+  else localStorage.removeItem("makichGithubToken");
+  document.getElementById("githubToken").value="";
+  draw();status("GitHub-ը միացված է։ Ծառայությունների ցանկը բեռնված է։");
+ }catch(e){status(e.message||"Միացումը չհաջողվեց։")}
+}
+async function saveGithub(){
+ if(!token){status("Նախ միացրու GitHub-ը՝ Token մուտքագրելով։");return}
+ const payload=JSON.stringify(items,null,2);
+ const bytes=new TextEncoder().encode(payload);let binary="";bytes.forEach(b=>binary+=String.fromCharCode(b));
+ const body={message:"Update MAKICH DESIGN services",content:btoa(binary),branch:BRANCH};
+ if(fileSha)body.sha=fileSha;
+ try{
+  const r=await fetch("https://api.github.com/repos/"+REPO+"/contents/"+FILE,{method:"PUT",headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json","Content-Type":"application/json","X-GitHub-Api-Version":"2022-11-28"},body:JSON.stringify(body)});
+  const d=await r.json();if(!r.ok)throw new Error(d.message||"GitHub save failed");
+  fileSha=d.content.sha;status("Պահպանվեց GitHub-ում։ Կայքի թարմացումը կարող է տևել 1–2 րոպե։");
+ }catch(e){status("Չհաջողվեց պահպանել․ "+e.message)}
+}
+document.getElementById("openAdmin").onclick=()=>{document.getElementById("modal").classList.add("open");document.getElementById("rememberToken").checked=!!localStorage.getItem("makichGithubToken");if(token)status("Token-ը հասանելի է այս բրաուզերի սեսիայում։")};
+document.getElementById("closeAdmin").onclick=()=>document.getElementById("modal").classList.remove("open");
+document.getElementById("connectGithub").onclick=connect;
+document.getElementById("saveGithub").onclick=saveGithub;
+document.getElementById("forgetToken").onclick=()=>{token="";sessionStorage.removeItem("makichGithubToken");localStorage.removeItem("makichGithubToken");document.getElementById("githubToken").value="";status("Token-ը հեռացվեց այս բրաուզերից։")};
+document.getElementById("add").onclick=()=>{let name=document.getElementById("newName").value.trim(),price=Number(document.getElementById("newPrice").value);if(!name||!Number.isFinite(price)||price<0){alert("Լրացրու անունն ու ճիշտ գինը");return}items.push({name,price,desc:"Նոր ծառայություն։"});document.getElementById("newName").value="";document.getElementById("newPrice").value="";draw()};
+document.getElementById("year").textContent=new Date().getFullYear();
+loadCatalog();
+if(new URLSearchParams(location.search).get("sent")==="1")alert("Պատվերն ուղարկված է։ Շնորհակալություն։");
 </script></body></html>
